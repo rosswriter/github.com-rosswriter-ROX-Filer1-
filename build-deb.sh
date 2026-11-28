@@ -116,7 +116,7 @@ cat > "$STAGE/DEBIAN/control" <<EOF
 Package: $PKG
 Version: $DEB_VERSION
 Architecture: $ARCH
-Maintainer: ROX-Filer GTK 3 <rox@localhost>
+Maintainer: Jacob Ross
 Installed-Size: $SIZE
 Depends: $DEPENDS, shared-mime-info
 Recommends: yaru-theme-icon
