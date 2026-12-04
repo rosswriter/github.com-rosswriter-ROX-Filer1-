@@ -69,13 +69,13 @@ cp -a AppRun AppInfo.xml Options.xml Templates.ui style.css subclasses \
 rm -f "$LIB/Messages/README"
 cp .DirIcon "$STAGE/usr/share/pixmaps/rox-filer1.png"
 
-# The command is "rox1", so this can be installed alongside Rox-Filer2
-# (which has its own "rox" command).
-cat > "$STAGE/usr/bin/rox1" <<'EOF'
+# The command is "rox" (rox1 also works). It always starts a copy of its own (-n):
+# asking a running copy to open the window fails inside RossDesk.
+cat > "$STAGE/usr/bin/rox" <<'EOF'
 #!/bin/sh
-exec /usr/lib/rox1/ROX-Filer/AppRun "$@"
+exec /usr/lib/rox1/ROX-Filer/AppRun -n "$@"
 EOF
-chmod 755 "$STAGE/usr/bin/rox1"
+chmod 755 "$STAGE/usr/bin/rox"; ln -s rox "$STAGE/usr/bin/rox1"
 
 cat > "$STAGE/usr/share/applications/rox-filer1.desktop" <<'EOF'
 [Desktop Entry]
@@ -83,7 +83,7 @@ Type=Application
 Name=ROX-Filer 1
 GenericName=File Manager
 Comment=The classic ROX-Filer, on GTK 3
-Exec=rox1 %U
+Exec=rox %U
 Icon=rox-filer1
 Terminal=false
 Categories=System;FileTools;FileManager;GTK;
@@ -92,7 +92,7 @@ EOF
 
 if [ -n "$MANPAGE" ]; then
 	mkdir -p "$STAGE/usr/share/man/man1"
-	gzip -9n < "$MANPAGE" > "$STAGE/usr/share/man/man1/rox1.1.gz"
+	gzip -9n < "$MANPAGE" > "$STAGE/usr/share/man/man1/rox.1.gz"
 	rm -f "$MANPAGE"
 fi
 
@@ -137,8 +137,8 @@ Description: fast, simple graphical file manager (GTK 3 version)
  installed, and has wide scrollbars and larger toolbar icons. The pinboard
  and panels of the original are not included.
  .
- The command is "rox1", so this package can be installed alongside
- Rox-Filer2. It keeps its settings in Options-gtk3.
+ The command is "rox" (rox1 also works), and it always opens a window
+ of its own. It keeps its settings in Options-gtk3.
 EOF
 
 find "$STAGE" -type d -exec chmod 755 {} +
