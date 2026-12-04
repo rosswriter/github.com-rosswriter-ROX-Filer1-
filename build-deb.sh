@@ -15,7 +15,8 @@ TOP=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 APP="$TOP/ROX-Filer"
 OUT="$TOP/output"
 VERSION=$(sed -n 's/.*<Version>\([0-9.]*\)<\/Version>.*/\1/p' "$APP/AppInfo.xml" | head -n 1)
-DEB_VERSION="${VERSION}-1"
+# DEB_SUFFIX names the system it was built for, e.g. "ubuntu26.04" -> 2.12.0-1ubuntu26.04
+DEB_VERSION="${VERSION}-1${DEB_SUFFIX:-}"
 ARCH=$(dpkg --print-architecture)
 PKG="rox-filer1"
 STAGE="$OUT/${PKG}_${DEB_VERSION}_${ARCH}"

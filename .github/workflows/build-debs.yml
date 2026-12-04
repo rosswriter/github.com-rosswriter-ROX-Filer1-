@@ -1,4 +1,4 @@
-# Build ROX-Filer .deb packages for Debian 13 (trixie) on AMD64 and ARM64.
+# Build ROX-Filer .deb packages for Debian 13 (trixie) and Ubuntu 26.04 on AMD64 and ARM64.
 #
 # Each package is built natively inside a Debian 13 container, so its
 # dependencies match Debian 13 exactly. Run it from the repository's
@@ -6,7 +6,7 @@
 # such as v2.12.0. The .deb files appear under "Artifacts" on the run's
 # summary page.
 
-name: Build Debian 13 packages
+name: Build Debian 13 and Ubuntu 26.04 packages
 
 on:
   workflow_dispatch:
@@ -30,10 +30,27 @@ jobs:
         include:
           - arch: amd64
             runner: ubuntu-24.04
+            image: debian:trixie
+            system: debian13
+            suffix: ""
           - arch: arm64
             runner: ubuntu-24.04-arm
+            image: debian:trixie
+            system: debian13
+            suffix: ""
+          # Ubuntu 26.04 (as in RossDesk) has libxml2-16 in place of Debian 13's libxml2
+          - arch: amd64
+            runner: ubuntu-24.04
+            image: ubuntu:26.04
+            system: ubuntu26.04
+            suffix: ubuntu26.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            image: ubuntu:26.04
+            system: ubuntu26.04
+            suffix: ubuntu26.04
     runs-on: ${{ matrix.runner }}
-    container: debian:trixie
+    container: ${{ matrix.image }}
     steps:
       - name: Install build tools
         run: |
@@ -47,6 +64,8 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Build package
+        env:
+          DEB_SUFFIX: ${{ matrix.suffix }}
         run: ./build-deb.sh
 
       - name: Show package details
@@ -58,7 +77,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: rox-filer-debian13-${{ matrix.arch }}
+          name: rox-filer-${{ matrix.system }}-${{ matrix.arch }}
           path: output/*.deb
           if-no-files-found: error
 
@@ -81,5 +100,5 @@ jobs:
           ls -la
           sha256sum *.deb > SHA256SUMS
           git add -A
-          git commit -q -m "ROX-Filer packages for Debian 13 (amd64, arm64) from ${GITHUB_SHA}"
+          git commit -q -m "ROX-Filer packages for Debian 13 and Ubuntu 26.04 (amd64, arm64) from ${GITHUB_SHA}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" packages
